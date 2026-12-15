@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#146c43">
+<title>MARCHÉ+ – Gestion simple</title>
+<style>
+:root{--green:#146c43;--green2:#e8f4ed;--ink:#17231c;--muted:#68756d;--line:#e4eae6;--bg:#f5f8f6;--white:#fff;--orange:#fff2df;--blue:#eaf2ff;--red:#fff0ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 20px}header .top{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:23px;margin:0;font-weight:800;letter-spacing:.2px}.tag{font-size:12px;background:#ffffff24;padding:5px 9px;border-radius:20px}header p{margin:7px 0 0;color:#e5f3e9;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:14px 14px 90px}.datebar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:3px 0 12px;color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;min-width:0}.metric .label{font-size:12px;color:var(--muted)}.metric .value{font-size:20px;font-weight:800;margin-top:5px;overflow-wrap:anywhere}.metric small{font-size:11px;color:var(--muted)}
+.balance{grid-column:1/-1;background:var(--green2);border-color:#cfe5d6}.balance .value{font-size:26px;color:var(--green)}
+.section-title{font-size:17px;font-weight:800;margin:22px 2px 10px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.action{border:1px solid var(--line);background:white;border-radius:16px;padding:15px 12px;text-align:left;min-height:84px;cursor:pointer;color:var(--ink);font:inherit}.action b{display:block;font-size:15px;margin-top:5px}.action span{font-size:12px;color:var(--muted)}.emoji{font-size:22px}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px}.panel.active{display:block}.panel h2{font-size:18px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #d5ded8;border-radius:11px;padding:12px;font:inherit;background:white;color:var(--ink)}button{font:inherit}.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:750;width:100%;margin-top:13px;cursor:pointer}.secondary{background:white;color:var(--green);border:1px solid #b9d4c3;border-radius:10px;padding:9px 12px;font-weight:650;cursor:pointer}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.notice{font-size:12px;color:var(--muted);background:#f4f7f5;border-radius:10px;padding:10px;margin-top:10px}
+.list{display:grid;gap:8px}.item{border:1px solid var(--line);border-radius:12px;padding:11px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.item strong{display:block}.item small{color:var(--muted)}.amount{font-weight:800;white-space:nowrap}.positive{color:var(--green)}.negative{color:#b54708}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 8px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;padding:8px 11px;border-radius:20px;font-size:12px}.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;backdrop-filter:blur(8px)}footer button{border:0;background:transparent;color:var(--green);font-weight:750;padding:7px 16px}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 8px}
+@media(min-width:600px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.balance{grid-column:span 2}.actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.feedback{padding:12px;border-radius:10px;background:#fff0ee;color:#a21c16;margin:10px 0;font-weight:650}.feedback.ok{background:#e8f4ed;color:#146c43}.editor{border:2px solid #b9d4c3;border-radius:12px;padding:12px;margin:12px 0}.item{flex-wrap:wrap}.amount button{margin-top:5px;font-size:13px}</style>
+</head>
+<body>
+<header><div class="top"><h1> MARCHÉ+</h1><span class="tag">Version 0.4</span></div><p>Vos ventes, dépenses et crédits au même endroit.</p></header>
+<main>
+<div class="datebar"><span id="todayLabel"></span><span id="storageStatus">Enregistrement sur cet appareil</span></div>
+<div class="cards">
+ <div class="metric balance"><div class="label">Solde des opérations de la période</div><div class="value" id="cashBalance">0 FCFA</div><small>Ventes encaissées + remboursements − dépenses</small></div>
+ <div class="metric"><div class="label">Ventes encaissées</div><div class="value" id="cashSales">0</div></div>
+ <div class="metric"><div class="label">Ventes à crédit</div><div class="value" id="creditSales">0</div></div>
+ <div class="metric"><div class="label">Dépenses</div><div class="value" id="expenses">0</div></div>
+ <div class="metric"><div class="label">Crédits restant dus</div><div class="value" id="debts">0</div></div>
+</div>
+<div class="section-title">Que voulez-vous faire ?</div>
+<div class="actions">
+ <button class="action" onclick="showPanel('sale')"><span class="emoji">💵</span><b>Ajouter une vente</b><span>Encaissée ou à crédit</span></button>
+ <button class="action" onclick="showPanel('expense')"><span class="emoji">🧾</span><b>Ajouter une dépense</b><span>Achats, transport…</span></button>
+ <button class="action" onclick="showPanel('repay')"><span class="emoji">🤝</span><b>Remboursement</b><span>Un client rembourse</span></button>
+ <button class="action" onclick="showPanel('history')"><span class="emoji">📒</span><b>Historique</b><span>Voir les opérations</span></button>
+</div>
+<section id="sale" class="panel"><h2>Ajouter une vente</h2>
+ <label>Type de vente</label><select id="saleType"><option value="cash">Vente encaissée</option><option value="credit">Vente à crédit</option></select>
+ <label>Mode de vente</label><select id="mode" onchange="modeChange()"><option value="quick">Vente rapide</option><option value="detail">Vente détaillée</option></select><div id="detail" hidden><label>Produit</label><input id="product"><label>Quantité</label><input id="qty" type="number" min="1" value="1" oninput="modeChange()"><label>Prix unitaire (FCFA)</label><input id="price" type="number" min="1" oninput="modeChange()"></div><label>Montant (FCFA)</label><input id="saleAmount" type="number" min="1" inputmode="numeric" placeholder="Ex. 5000">
+ <label>Nom du client (pour une vente à crédit)</label><input id="saleClient" placeholder="Ex. Awa (facultatif pour vente encaissée)">
+ <label>Téléphone client (facultatif)</label><input id="phone" type="tel"><label>Note (facultatif)</label><input id="saleNote" placeholder="Ex. marchandises">
+ <button class="primary" onclick="addSale()">Enregistrer la vente</button>
+</section>
+<section id="expense" class="panel"><h2>Ajouter une dépense</h2>
+ <label>Montant (FCFA)</label><input id="expenseAmount" type="number" min="1" inputmode="numeric" placeholder="Ex. 1500">
+ <label>Motif</label><input id="expenseNote" placeholder="Ex. achat de marchandises">
+ <button class="primary" onclick="addExpense()">Enregistrer la dépense</button>
+</section>
+<section id="repay" class="panel"><h2>Enregistrer un remboursement</h2>
+ <label>Nom du client</label><input id="repayClient" placeholder="Nom du client">
+ <label>Montant remboursé (FCFA)</label><input id="repayAmount" type="number" min="1" inputmode="numeric" placeholder="Ex. 2000">
+ <button class="primary" onclick="addRepayment()">Enregistrer le remboursement</button>
+ <div class="notice">Le remboursement augmente la caisse et diminue le crédit restant dû. Il ne compte pas comme une nouvelle vente.</div>
+</section>
+<section id="history" class="panel"><h2>Historique des opérations</h2><div class="tabs"><button class="active" onclick="filterHistory('all',this)">Tout</button><button onclick="filterHistory('cash',this)">Ventes encaissées</button><button onclick="filterHistory('credit',this)">Crédits</button><button onclick="filterHistory('expense',this)">Dépenses</button><button onclick="filterHistory('repayment',this)">Remboursements</button></div><input id="search" placeholder="Rechercher un client" oninput="renderHistory()"><div id="editor" class="editor" hidden></div><div id="historyList" class="list"></div></section>
+<section id="report" class="panel active"><h2>Bilan</h2><select id="period" onchange="render()"><option value="day">Aujourd’hui</option><option value="week">Cette semaine</option><option value="month">Ce mois</option><option value="all">Toutes les dates</option></select><div id="reportContent"></div><div class="notice">Le solde de caisse ne comprend pas les ventes à crédit non encore payées. Les crédits sont affichés séparément.</div></section>
+<div class="section-title">Dettes par client</div><div id="clients" class="list"></div><div class="section-title">Sauvegarder mes données</div>
+<div class="row"><button class="secondary" onclick="exportData()">Exporter une sauvegarde</button><button class="secondary" onclick="document.getElementById('importFile').click()">Restaurer une sauvegarde</button></div>
+<input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)">
+<div id="importConfirm" class="editor" hidden></div><div id="backupFeedback"></div><div class="notice">Les données sont enregistrées dans le navigateur de cet appareil. Pour les retrouver sur un autre appareil, exportez puis transférez la sauvegarde. La synchronisation automatique n'est pas encore disponible.</div>
+</main>
+<footer><button onclick="showPanel('report')">📊 Voir mon bilan</button><button onclick="showPanel('history')">📒 Historique</button></footer>
+<script>
+const KEY='marche_plus_v4_data';
+let records=[];let historyFilter='all';
+try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
+const $=id=>document.getElementById(id);
+const day=d=>{let x=new Date(d);return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()};
+const money=n=>new Intl.NumberFormat('fr-FR').format(n||0)+' FCFA';
+const norm=s=>String(s||'').trim().toLocaleLowerCase('fr');
+function debt(c,list=records){return list.filter(r=>norm(r.client)===norm(c)).reduce((s,r)=>s+(r.type==='credit'?r.amount:r.type==='repayment'?-r.amount:0),0)}
+function valid(list){return list.every(r=>['cash','credit','expense','repayment'].includes(r.type)&&Number.isSafeInteger(r.amount)&&r.amount>0&&Number.isFinite(Date.parse(r.date))&&(!['credit','repayment'].includes(r.type)||norm(r.client)))&&list.every(r=>debt(r.client,list)>=0)}
+function alert(message){let panel=document.querySelector('.panel.active');let target=$('importConfirm').hidden?(panel||$('backupFeedback')):$('importConfirm');feedback(target,message)}
+function feedback(target,message,ok=false){let el=target.querySelector('.feedback');if(!el){el=document.createElement('div');target.appendChild(el)}el.className='feedback'+(ok?' ok':'');el.setAttribute('role','status');el.textContent=message;el.scrollIntoView({block:'nearest'})}
+function commit(list){if(!valid(list)){alert('Opération impossible : montant invalide ou remboursement supérieur au crédit du client.');return false}try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){alert('Stockage indisponible : données non enregistrées.');return false}records=list;render();return true}
+function addRecord(type,amount,client='',note='',extra={}){return commit([{id:Date.now()+Math.random(),type,amount,client:client.trim(),note:note.trim(),date:new Date().toISOString(),...extra},...records])}
+function modeChange(){let d=$('mode').value==='detail';$('detail').hidden=!d;$('saleAmount').readOnly=d;if(d)$('saleAmount').value=Number($('qty').value)*Number($('price').value)}
+function addSale(){let d=$('mode').value==='detail',t=$('saleType').value,c=$('saleClient').value,n=$('saleNote').value,extra={phone:$('phone').value.trim()};if(d){let q=Number($('qty').value),u=Number($('price').value);if(!$('product').value.trim()||!Number.isSafeInteger(q)||q<1||!Number.isSafeInteger(u)||u<1)return alert('Vérifiez produit, quantité et prix.');Object.assign(extra,{product:$('product').value.trim(),qty:q,price:u})}if(addRecord(t,Number($('saleAmount').value),c,n,extra)){['saleAmount','saleClient','saleNote','phone','product','price'].forEach(id=>$(id).value='');$('qty').value=1;$('mode').value='quick';modeChange();showPanel('report')}}
+function addExpense(){if(addRecord('expense',Number($('expenseAmount').value),'',$('expenseNote').value)){$('expenseAmount').value='';$('expenseNote').value='';showPanel('report')}}
+function addRepayment(){let c=$('repayClient').value,a=Number($('repayAmount').value);if(a>debt(c))return feedback($('repay'),'Montant trop élevé. Dette restante : '+money(debt(c)));if(addRecord('repayment',Number($('repayAmount').value),$('repayClient').value,'Remboursement crédit')){$('repayAmount').value='';$('repayClient').value='';showPanel('report')}}
+function dayRecords(){let now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),p=$('period').value;if(p==='all')return records;if(p==='week')start.setDate(start.getDate()-(start.getDay()+6)%7);if(p==='month')start.setDate(1);return records.filter(r=>day(r.date)>=start.getTime()&&day(r.date)<=day(now))}
+function totals(list){return {cash:list.filter(r=>r.type==='cash').reduce((s,r)=>s+r.amount,0),credit:list.filter(r=>r.type==='credit').reduce((s,r)=>s+r.amount,0),expense:list.filter(r=>r.type==='expense').reduce((s,r)=>s+r.amount,0),repay:list.filter(r=>r.type==='repayment').reduce((s,r)=>s+r.amount,0)}}
+function render(){let d=dayRecords(),t=totals(d),all=totals(records),debt=all.credit-all.repay;document.getElementById('cashBalance').textContent=money(t.cash+t.repay-t.expense);document.getElementById('cashSales').textContent=money(t.cash);document.getElementById('creditSales').textContent=money(t.credit);document.getElementById('expenses').textContent=money(t.expense);document.getElementById('debts').textContent=money(Math.max(0,debt));document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('reportContent').innerHTML=`<div class="list"><div class="item"><span>Ventes encaissées</span><strong class="positive">${money(t.cash)}</strong></div><div class="item"><span>Ventes à crédit</span><strong>${money(t.credit)}</strong></div><div class="item"><span>Remboursements reçus</span><strong class="positive">${money(t.repay)}</strong></div><div class="item"><span>Dépenses</span><strong class="negative">${money(t.expense)}</strong></div><div class="item"><strong>Solde de caisse</strong><strong class="positive">${money(t.cash+t.repay-t.expense)}</strong></div><div class="item"><span>Crédits restant dus (toutes dates)</span><strong>${money(Math.max(0,debt))}</strong></div></div>`;renderHistory();renderClients()}
+function showPanel(id){$('editor').hidden=true;$('editor').innerHTML='';document.querySelectorAll('.panel .feedback').forEach(e=>e.remove());document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='history')renderHistory();window.scrollTo({top:0,behavior:'smooth'})}
+function filterHistory(f,btn){historyFilter=f;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderHistory()}
+function renderHistory(){let list=records.filter(r=>(historyFilter==='all'||r.type===historyFilter)&&norm(r.client).includes(norm($('search').value)));let labels={cash:'Vente encaissée',credit:'Vente à crédit',expense:'Dépense',repayment:'Remboursement'};let el=document.getElementById('historyList');if(!el)return;el.innerHTML=list.length?list.map(r=>`<div class="item"><div><strong>${labels[r.type]}</strong><small>${new Date(r.date).toLocaleString('fr-FR')} ${r.client?'· '+esc(r.client):''} ${r.note?'· '+esc(r.note):''} ${r.product?'· '+esc(r.product)+' × '+esc(r.qty)+' · '+money(r.price)+' / unité':''}</small></div><span class="amount">${money(r.amount)}<br><button class="secondary" onclick="editRecord(${records.indexOf(r)})">Modifier</button> <button class="secondary" onclick="removeRecord(${records.indexOf(r)})">Supprimer</button></span></div>`).join(''):'<div class="empty">Aucune opération pour le moment.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderClients(){let names=new Map();records.filter(r=>r.client).forEach(r=>names.set(norm(r.client),r.client));$('clients').innerHTML=[...names.values()].map(c=>`<div class="item"><div><strong>${esc(c)}</strong><small>${esc(records.find(r=>norm(r.client)===norm(c)&&r.phone)?.phone||'')}</small></div><strong>${money(debt(c))}</strong></div>`).join('')||'Aucun client.'}
+function openEditor(i,remove=false){let r=records[i],e=$('editor');if(!r)return;e.hidden=false;e.innerHTML=remove?`<strong>Supprimer cette opération de ${money(r.amount)} ?</strong><p>Cette action modifiera le bilan.</p><button class="primary" id="applyEdit">Confirmer la suppression</button>`:`<strong>Modifier l’opération</strong>${r.product?'<label>Produit</label><input id="editProduct"><label>Quantité</label><input type="number" id="editQty" min="1"><label>Prix unitaire</label><input type="number" id="editPrice" min="1">':'<label>Montant (FCFA)</label><input type="number" id="editAmount" min="1">'}${r.client?'<label>Client</label><input id="editClient">':''}<label>Note</label><input id="editNote"><button class="primary" id="applyEdit">Enregistrer la modification</button>`;let cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Annuler';cancel.onclick=()=>{e.hidden=true;e.innerHTML=''};e.appendChild(cancel);if(!remove){if(r.product){$('editProduct').value=r.product;$('editQty').value=r.qty;$('editPrice').value=r.price}else $('editAmount').value=r.amount;if(r.client)$('editClient').value=r.client;$('editNote').value=r.note||''} $('applyEdit').onclick=()=>{let next;if(remove)next=records.filter((_,j)=>j!==i);else{let x={...r,note:$('editNote').value.trim(),client:r.client?$('editClient').value.trim():r.client};if(r.product){x.product=$('editProduct').value.trim();x.qty=Number($('editQty').value);x.price=Number($('editPrice').value);if(!x.product||!Number.isSafeInteger(x.qty)||x.qty<1||!Number.isSafeInteger(x.price)||x.price<1)return feedback(e,'Vérifiez le produit, la quantité et le prix.');x.amount=x.qty*x.price}else x.amount=Number($('editAmount').value);next=records.map((v,j)=>j===i?x:v)}if(!valid(next))return feedback(e,'Opération impossible : montant invalide ou dette client incohérente.');if(commit(next)){e.hidden=true;e.innerHTML='';feedback($('history'),remove?'Opération supprimée.':'Opération modifiée.',true)}};e.scrollIntoView({block:'center',behavior:'smooth'})}
+function removeRecord(i){openEditor(i,true)}
+function editRecord(i){openEditor(i)}
+function exportData(){let blob=new Blob([JSON.stringify({app:'MARCHÉ+',version:4,records},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='marche-plus-v04-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{let box=$('importConfirm');box.hidden=false;box.innerHTML='';try{let data=JSON.parse(rd.result);if(!Array.isArray(data.records)||!valid(data.records))throw Error();box.innerHTML='<strong>Restaurer '+data.records.length+' opérations ?</strong><p>Les données actuelles de cette version seront remplacées.</p><button class="primary" id="applyImport">Confirmer la restauration</button><button class="secondary" id="cancelImport">Annuler</button>';$('cancelImport').onclick=()=>{box.hidden=true};$('applyImport').onclick=()=>{if(commit(data.records)){box.hidden=true;feedback($('backupFeedback'),'Sauvegarde restaurée.',true)}}}catch(err){feedback(box,'Fichier de sauvegarde invalide.')}box.scrollIntoView({block:'center'})};rd.readAsText(f);e.target.value=''}
+render();
+</script>
+</body></html>
