@@ -1,4 +1,4 @@
-const CACHE = 'marche-plus-v05-2-20261217';
+const CACHE = 'marche-plus-v05-3-20261217';
 const ROOT = new URL('./', self.location.href).href;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url, {cache:'reload'})))).then(() => self.skipWaiting())); });
